@@ -1,8 +1,8 @@
 {
-  "name": "Innei's Afilmory",
-  "title": "Innei's Afilmory",
-  "description": "Capturing beautiful moments in life, documenting daily warmth and emotions through my lens.",
-  "url": "https://afilmory.innei.in/",
+  "name": "Yumeto by RCN",
+  "title": "Yumeto by RCN",
+  "description": "Conveying the silenced voices.",
+  "url": "https://photo.rcnyumeto.cc/",
   "accentColor": "#86c9ae",
   "viewer": {
     "regions": {
@@ -11,9 +11,9 @@
     }
   },
   "author": {
-    "name": "Innei",
-    "url": "https://innei.in/",
-    "avatar": "https://cdn.jsdelivr.net/gh/Innei/static@master/avatar.png"
+    "name": "Yumeto",
+    "url": "https://x.com/rcnyumeto",
+    "avatar": "https://github.com/Robertmi233.png"
   },
   "social": {
     "github": "",
