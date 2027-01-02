@@ -144,8 +144,8 @@ async function createWatermarkedImage(
   const imgHeight = resized.info.height
   const shortEdge = Math.min(imgWidth, imgHeight)
 
-  const targetLogoWidth = Math.max(72, Math.min(260, Math.round(shortEdge * 0.14)))
-  const margin = Math.max(16, Math.round(shortEdge * 0.03))
+  const targetLogoWidth = Math.max(48, Math.min(115, Math.round(shortEdge * 0.065)))
+  const margin = Math.max(14, Math.round(shortEdge * 0.025))
 
   const probeLogo = await sharp(lightLogoBuffer).resize({ width: targetLogoWidth, withoutEnlargement: true }).metadata()
   const logoWidth = Math.min(probeLogo.width ?? targetLogoWidth, Math.max(1, imgWidth - margin * 2))
@@ -203,7 +203,7 @@ export default function watermarkStoragePlugin(options: WatermarkStoragePluginOp
         const directory = normalizeDirectory(options.directory)
         const maxDimension = options.maxDimension ?? 2560
         const quality = options.quality ?? 85
-        const opacity = options.opacity ?? 0.72
+        const opacity = options.opacity ?? 0.35
         const lightLogoPath = options.lightLogoPath ?? DEFAULT_LIGHT_LOGO_PATH
         const darkLogoPath = options.darkLogoPath ?? DEFAULT_DARK_LOGO_PATH
 

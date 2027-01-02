@@ -7,6 +7,7 @@ import { RemoveScroll } from 'react-remove-scroll'
 import { isHydrationEnded } from '~/atoms/hydration'
 import { setViewer, viewerAtom } from '~/atoms/viewer'
 import { NotFound } from '~/components/common/NotFound'
+import { showPhotoFileNames } from '~/config'
 import { useContextPhotos, usePhotoViewer } from '~/hooks/usePhotoViewer'
 import { useTitle } from '~/hooks/useTitle'
 import { deriveAccentFromSources } from '~/lib/color'
@@ -25,7 +26,8 @@ export const Component = () => {
     }),
     [ref],
   )
-  useTitle(photos[photoViewer.currentIndex]?.title || 'Not Found')
+  const currentPhoto = photos[photoViewer.currentIndex]
+  useTitle(currentPhoto ? (showPhotoFileNames ? currentPhoto.title : null) : 'Not Found')
 
   const [accentColor, setAccentColor] = useState<string | null>(null)
 

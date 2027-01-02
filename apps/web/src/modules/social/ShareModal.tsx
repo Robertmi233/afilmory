@@ -6,7 +6,7 @@ import { cloneElement, isValidElement, useCallback, useMemo, useState } from 're
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { injectConfig, siteConfig } from '~/config'
+import { injectConfig, showPhotoFileNames, siteConfig } from '~/config'
 import type { PhotoManifest } from '~/types/photo'
 
 import { CopyButton } from './CopyButton'
@@ -93,7 +93,7 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, dismiss }) => {
     return `<script async src="${base}/share/embed.js" data-afilmory-photo="${photo.id}" data-aspect="${photo.width}:${photo.height}" data-width="100%"></script>`
   }, [photo.height, photo.id, photo.width, resolvedBaseUrl])
 
-  const shareTitle = photo.title || t('photo.share.default.title')
+  const shareTitle = (showPhotoFileNames && photo.title) || t('photo.share.default.title')
   const shareText = t('photo.share.text', { title: shareTitle })
 
   const canUseNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'

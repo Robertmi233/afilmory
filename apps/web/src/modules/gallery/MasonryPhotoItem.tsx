@@ -267,17 +267,41 @@ export const MasonryPhotoItem = memo(({ data, width }: { data: PhotoManifest, wi
           {/* 渐变背景 - 独立的层 */}
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-          {/* 内容层 - 独立的层以支持 backdrop-filter */}
           <div className="absolute inset-x-0 bottom-0 p-4 pb-0 text-white">
-            {/* 基本信息和标签 section */}
             <div className="mb-3 **:duration-300">
               {showPhotoFileNames && (
-                <h3 className="mb-2 truncate text-sm font-medium opacity-0 group-hover:opacity-100">{data.title}</h3>
+                <h3 className="mb-1.5 truncate text-sm font-medium opacity-0 group-hover:opacity-100">{data.title}</h3>
               )}
               {data.description && (
-                <p className="mb-2 line-clamp-2 text-sm text-white/80 opacity-0 group-hover:opacity-100">
+                <p className="mb-1.5 line-clamp-2 text-sm text-white/80 opacity-0 group-hover:opacity-100">
                   {data.description}
                 </p>
+              )}
+              {(exifData?.camera || data.location?.city || data.location?.locationName || exifData?.dateTime) && (
+                <div className="space-y-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  {exifData?.camera && (
+                    <div className="flex items-center gap-1.5 truncate text-xs font-medium text-white/95">
+                      <i className="i-mingcute-camera-2-line shrink-0 text-white/75" />
+                      <span className="truncate">{exifData.camera}</span>
+                    </div>
+                  )}
+                  {(data.location?.city || data.location?.locationName || exifData?.dateTime) && (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/75">
+                      {(data.location?.city || data.location?.locationName) && (
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <i className="i-mingcute-location-line shrink-0 text-white/65" />
+                          <span className="truncate">{data.location.city || data.location.locationName}</span>
+                        </span>
+                      )}
+                      {exifData?.dateTime && (
+                        <span className="inline-flex items-center gap-1">
+                          <i className="i-mingcute-time-line shrink-0 text-white/65" />
+                          <span>{exifData.dateTime.split(' ')[0]}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
