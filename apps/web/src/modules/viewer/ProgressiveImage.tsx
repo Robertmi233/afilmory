@@ -5,7 +5,6 @@ import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useShowContextMenu } from '~/atoms/context-menu'
 import { SlidingNumber } from '~/components/ui/number/SlidingNumber'
 import { isMobileDevice } from '~/lib/device-viewport'
 import { HDRBadge } from '~/modules/media/HDRBadge'
@@ -16,7 +15,6 @@ import { LivePhotoVideo } from '~/modules/media/LivePhotoVideo'
 import { ContainedImageFrame } from './ContainedImageFrame'
 import { getProgressiveImageVisualReady, isThumbnailElementVisuallyReady } from './entry-animation-state'
 import {
-  createContextMenuItems,
   useImageLoader,
   useImageViewerLoadingState,
   useLivePhotoControls,
@@ -148,8 +146,6 @@ export const ProgressiveImage = ({
 
     setState.setIsThumbnailLoaded(false)
   }, [setState, thumbnailSrc])
-
-  const showContextMenu = useShowContextMenu()
 
   const [renderedHDR, setRenderedHDR] = useState(false)
   const hasRegions = regions.length > 0
@@ -341,12 +337,15 @@ export const ProgressiveImage = ({
             src={thumbnailSrc}
             key={thumbnailSrc}
             alt={alt}
+            draggable={false}
             className={clsxm(
               'block size-full object-contain transition-opacity duration-300',
               disableThumbnailTransition && 'transition-none',
               isThumbnailLoaded ? 'opacity-100' : 'opacity-0',
             )}
             onLoad={handleThumbnailLoad}
+            onContextMenu={e => e.preventDefault()}
+            onDragStart={e => e.preventDefault()}
           />
           {hasRegions && shouldRenderThumbnailPhase && (
             <PhotoRegionsOverlay
@@ -369,10 +368,8 @@ export const ProgressiveImage = ({
       {highResLoaded && blobSrc && isActiveImage && !error && (
         <div
           className="absolute inset-0 h-full w-full"
-          onContextMenu={(e) => {
-            const items = createContextMenuItems(blobSrc, alt, t)
-            showContextMenu(items, e)
-          }}
+          onContextMenu={e => e.preventDefault()}
+          onDragStart={e => e.preventDefault()}
         >
           <div
             ref={imageViewerHostRef}

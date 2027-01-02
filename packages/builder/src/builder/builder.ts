@@ -448,6 +448,25 @@ export class AfilmoryBuilder {
         })
       }
 
+      const seenDigests = new Set<string>()
+      let duplicateCount = 0
+      const deduplicatedManifest = manifest.filter((item) => {
+        if (!item.digest) {
+          return true
+        }
+        if (seenDigests.has(item.digest)) {
+          duplicateCount++
+          return false
+        }
+        seenDigests.add(item.digest)
+        return true
+      })
+      if (duplicateCount > 0) {
+        manifest.length = 0
+        manifest.push(...deduplicatedManifest)
+        logger.main.info(`🧹 已自动去重 ${duplicateCount} 张完全相同的重复照片`)
+      }
+
       await this.emitPluginEvent(runState, 'afterProcessTasks', {
         options,
         tasks: tasksToProcess,
@@ -540,15 +559,15 @@ export class AfilmoryBuilder {
   private async loadExistingManifest(options: BuilderOptions): Promise<AfilmoryManifest> {
     return options.isForceMode || options.isForceManifest
       ? {
-        version: CURRENT_MANIFEST_VERSION,
-        data: [],
-        cameras: [],
-        lenses: [],
-      }
+          version: CURRENT_MANIFEST_VERSION,
+          data: [],
+          cameras: [],
+          lenses: [],
+        }
       : await loadExistingManifest({
-        allowWrite: !options.dryRun,
-        allowMigrate: !options.dryRun,
-      })
+          allowWrite: !options.dryRun,
+          allowMigrate: !options.dryRun,
+        })
   }
 
   private async detectLivePhotos(
@@ -791,7 +810,7 @@ export class AfilmoryBuilder {
 
       const needsXmpBackfill
         = !Array.isArray((existingItem as Partial<PhotoManifestItem>).keywords)
-        || !Array.isArray((existingItem as Partial<PhotoManifestItem>).regions)
+          || !Array.isArray((existingItem as Partial<PhotoManifestItem>).regions)
 
       if (needsXmpBackfill) {
         tasksToProcess.push(obj)

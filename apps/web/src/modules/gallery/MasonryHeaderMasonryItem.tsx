@@ -10,7 +10,7 @@ import { ActionGroup } from './ActionGroup'
 
 function resolveSocialUrl(
   value: string,
-  { baseUrl, stripAt }: { baseUrl: string; stripAt?: boolean },
+  { baseUrl, stripAt }: { baseUrl: string, stripAt?: boolean },
 ): string | undefined {
   const trimmed = value.trim()
 
@@ -29,19 +29,26 @@ function resolveSocialUrl(
   return `${baseUrl}${normalized}`
 }
 
-export const MasonryHeaderMasonryItem = ({ style, className }: { style?: React.CSSProperties; className?: string }) => {
+export const MasonryHeaderMasonryItem = ({ style, className }: { style?: React.CSSProperties, className?: string }) => {
   const { t } = useTranslation()
   const { i18n } = useTranslation()
   const visiblePhotoCount = usePhotos().length
-  const githubUrl =
-    siteConfig.social && siteConfig.social.github
-      ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
-      : undefined
-  const twitterUrl =
-    siteConfig.social && siteConfig.social.twitter
-      ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://twitter.com/', stripAt: true })
-      : undefined
-  const hasRss = true
+  const blogUrl = siteConfig.social?.blog
+    ? resolveSocialUrl(siteConfig.social.blog, { baseUrl: 'https://' })
+    : undefined
+  const weiboUrl = siteConfig.social?.weibo
+    ? resolveSocialUrl(siteConfig.social.weibo, { baseUrl: 'https://weibo.com/' })
+    : undefined
+  const twitterUrl = siteConfig.social?.twitter
+    ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://x.com/', stripAt: true })
+    : undefined
+  const bilibiliUrl = siteConfig.social?.bilibili
+    ? resolveSocialUrl(siteConfig.social.bilibili, { baseUrl: 'https://space.bilibili.com/' })
+    : undefined
+  const githubUrl = siteConfig.social?.github
+    ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
+    : undefined
+  const hasLinks = Boolean(blogUrl || weiboUrl || twitterUrl || bilibiliUrl || githubUrl)
 
   return (
     <div
@@ -51,7 +58,6 @@ export const MasonryHeaderMasonryItem = ({ style, className }: { style?: React.C
       )}
       style={style}
     >
-      {/* Header section with clean typography */}
       <div className="px-6 pt-8 pb-6 text-center">
         <div className="flex items-center justify-center">
           <div className="relative">
@@ -76,18 +82,26 @@ export const MasonryHeaderMasonryItem = ({ style, className }: { style?: React.C
 
         <h2 className="mt-1 mb-1 text-2xl font-semibold text-gray-900 dark:text-white">{siteConfig.name}</h2>
 
-        {/* Social media links */}
-        {(githubUrl || twitterUrl || hasRss) && (
+        {hasLinks && (
           <div className="mt-1 mb-3 flex items-center justify-center gap-3">
-            {githubUrl && (
+            {blogUrl && (
               <a
-                href={githubUrl}
+                href={blogUrl}
+                className="text-text-secondary hover:text-text flex items-center justify-center p-2 duration-200"
+                title="Blog"
+              >
+                <i className="i-mingcute-arrow-left-line text-sm" />
+              </a>
+            )}
+            {weiboUrl && (
+              <a
+                href={weiboUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-text-secondary flex items-center justify-center p-2 duration-200 hover:text-[#E7E8E8]"
-                title="GitHub"
+                className="text-text-secondary hover:text-text flex items-center justify-center p-2 duration-200"
+                title="微博"
               >
-                <i className="i-mingcute-github-fill text-sm" />
+                <i className="i-mingcute-weibo-line text-sm" />
               </a>
             )}
             {twitterUrl && (
@@ -95,20 +109,32 @@ export const MasonryHeaderMasonryItem = ({ style, className }: { style?: React.C
                 href={twitterUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-text-secondary flex items-center justify-center p-2 duration-200 hover:text-[#1da1f2]"
-                title="Twitter"
+                className="text-text-secondary hover:text-text flex items-center justify-center p-2 duration-200"
+                title="X"
               >
-                <i className="i-mingcute-twitter-fill text-sm" />
+                <i className="i-mingcute-social-x-fill text-sm" />
               </a>
             )}
-            {hasRss && (
+            {bilibiliUrl && (
               <a
-                href="/feed.xml"
+                href={bilibiliUrl}
                 target="_blank"
-                className="text-text-secondary flex items-center justify-center p-2 duration-200 hover:text-[#ec672c]"
-                title="RSS"
+                rel="noreferrer"
+                className="text-text-secondary hover:text-text flex items-center justify-center p-2 duration-200"
+                title="Bilibili"
               >
-                <i className="i-mingcute-rss-2-fill text-sm" />
+                <i className="i-mingcute-bilibili-fill text-sm" />
+              </a>
+            )}
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-text-secondary hover:text-text flex items-center justify-center p-2 duration-200"
+                title="GitHub"
+              >
+                <i className="i-mingcute-github-fill text-sm" />
               </a>
             )}
           </div>

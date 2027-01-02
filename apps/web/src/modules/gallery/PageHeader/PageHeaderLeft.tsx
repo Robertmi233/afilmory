@@ -8,15 +8,22 @@ import { resolveSocialUrl, SocialIconButton } from './utils'
 export const PageHeaderLeft = () => {
   const visiblePhotoCount = usePhotos().length
 
-  const githubUrl =
-    siteConfig.social && siteConfig.social.github
-      ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
-      : undefined
-  const twitterUrl =
-    siteConfig.social && siteConfig.social.twitter
-      ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://twitter.com/', stripAt: true })
-      : undefined
-  const hasRss = true
+  const blogUrl = siteConfig.social?.blog
+    ? resolveSocialUrl(siteConfig.social.blog, { baseUrl: 'https://' })
+    : undefined
+  const weiboUrl = siteConfig.social?.weibo
+    ? resolveSocialUrl(siteConfig.social.weibo, { baseUrl: 'https://weibo.com/' })
+    : undefined
+  const twitterUrl = siteConfig.social?.twitter
+    ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://x.com/', stripAt: true })
+    : undefined
+  const bilibiliUrl = siteConfig.social?.bilibili
+    ? resolveSocialUrl(siteConfig.social.bilibili, { baseUrl: 'https://space.bilibili.com/' })
+    : undefined
+  const githubUrl = siteConfig.social?.github
+    ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
+    : undefined
+  const hasSocial = Boolean(weiboUrl || twitterUrl || bilibiliUrl || githubUrl)
 
   return (
     <div className="flex items-center gap-2">
@@ -42,11 +49,27 @@ export const PageHeaderLeft = () => {
         <h1 className="truncate text-sm font-semibold text-white lg:text-base">{siteConfig.name}</h1>
         <span className="text-xs text-white/40 lg:text-sm">{visiblePhotoCount}</span>
       </div>
-      {(githubUrl || twitterUrl || hasRss) && (
-        <div className="ml-1 hidden items-center gap-1 border-l border-white/10 pl-2 lg:flex">
-          {githubUrl && <SocialIconButton icon="i-mingcute-github-fill" title="GitHub" href={githubUrl} />}
-          {twitterUrl && <SocialIconButton icon="i-mingcute-twitter-fill" title="Twitter" href={twitterUrl} />}
-          {hasRss && <SocialIconButton icon="i-mingcute-rss-2-fill" title="RSS" href="/feed.xml" />}
+      {(blogUrl || hasSocial) && (
+        <div className="ml-1 flex items-center gap-1 border-l border-white/10 pl-2">
+          {blogUrl && (
+            <a
+              href={blogUrl}
+              className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-white/60 transition-colors duration-200 hover:bg-white/10 hover:text-white lg:h-7"
+              title="Blog"
+              aria-label="Blog"
+            >
+              <i className="i-mingcute-arrow-left-line text-xs" />
+              <span>Blog</span>
+            </a>
+          )}
+          {hasSocial && (
+            <div className="hidden items-center gap-1 lg:flex">
+              {weiboUrl && <SocialIconButton icon="i-mingcute-weibo-line" title="微博" href={weiboUrl} />}
+              {twitterUrl && <SocialIconButton icon="i-mingcute-social-x-fill" title="X" href={twitterUrl} />}
+              {bilibiliUrl && <SocialIconButton icon="i-mingcute-bilibili-fill" title="Bilibili" href={bilibiliUrl} />}
+              {githubUrl && <SocialIconButton icon="i-mingcute-github-fill" title="GitHub" href={githubUrl} />}
+            </div>
+          )}
         </div>
       )}
     </div>

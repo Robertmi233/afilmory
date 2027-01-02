@@ -40,6 +40,8 @@ export type {
   BuilderPluginHooks,
   BuilderPluginReference,
 } from './plugins/types.js'
+export type { WatermarkStoragePluginOptions } from './plugins/watermark-storage/index.js'
+export { default as watermarkStoragePlugin } from './plugins/watermark-storage/index.js'
 export type {
   LocalStorageConfig,
   LocalStorageProviderName,

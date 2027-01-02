@@ -10,14 +10,20 @@
       "labelPlacement": "edge"
     }
   },
+  "gallery": {
+    "hideFileNames": true
+  },
   "author": {
     "name": "Yumeto",
-    "url": "https://x.com/rcnyumeto",
+    "url": "https://rcnyumeto.cc/",
     "avatar": "https://github.com/Robertmi233.png"
   },
   "social": {
-    "github": "",
-    "twitter": ""
+    "blog": "https://rcnyumeto.cc",
+    "weibo": "https://weibo.com/u/6006364269",
+    "twitter": "https://x.com/rcnyumeto",
+    "bilibili": "https://space.bilibili.com/24688773",
+    "github": "Robertmi233"
   },
   "feed": {
     "folo": {

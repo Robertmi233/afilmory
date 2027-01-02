@@ -84,7 +84,10 @@ interface Author {
   avatar?: string
 }
 interface Social {
+  blog?: string
+  weibo?: string
   twitter?: string
+  bilibili?: string
   github?: string
 }
 

@@ -59,10 +59,8 @@ export const ShareModal = ({ photo, trigger, blobSrc }: ShareModalTriggerProps) 
   )
 }
 
-const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }) => {
+const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, dismiss }) => {
   const { t } = useTranslation()
-  const [isDownloadingOriginal, setIsDownloadingOriginal] = useState(false)
-  const [isDownloadingPreview, setIsDownloadingPreview] = useState(false)
   const [isOgImageLoading, setIsOgImageLoading] = useState(true)
 
   const resolvedBaseUrl = useMemo(() => {
@@ -102,7 +100,7 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
 
   const socialOptions = useMemo(() => getSocialOptions(t), [t])
 
-  const actionColumns = 5 + (canUseNativeShare ? 1 : 0) + (canEmbed ? 1 : 0)
+  const actionColumns = 3 + (canUseNativeShare ? 1 : 0) + (canEmbed ? 1 : 0)
 
   const handleNativeShare = useCallback(async () => {
     if (!canUseNativeShare) {
@@ -110,12 +108,10 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
     }
 
     try {
-      const files = await buildShareFiles(photo, blobSrc)
       await navigator.share({
         title: shareTitle,
         text: shareText,
         url: shareLink,
-        ...(files.length > 0 ? { files } : {}),
       })
       dismiss()
     }
@@ -124,7 +120,7 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
       toast.success(t('photo.share.linkCopied'))
       dismiss()
     }
-  }, [blobSrc, canUseNativeShare, dismiss, photo, shareLink, shareText, shareTitle, t])
+  }, [canUseNativeShare, dismiss, shareLink, shareText, shareTitle, t])
 
   const handleCopyLink = useCallback(async () => {
     try {
@@ -147,34 +143,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
       throw new Error('Failed to copy')
     }
   }, [embedCode, t])
-
-  const handleDownloadOriginal = useCallback(async () => {
-    try {
-      setIsDownloadingOriginal(true)
-      await downloadFile(photo.originalUrl, `${photo.id}.jpg`)
-      toast.success(t('photo.share.download.original'))
-    }
-    catch {
-      toast.error(t('photo.share.copy.failed'))
-    }
-    finally {
-      setIsDownloadingOriginal(false)
-    }
-  }, [photo.id, photo.originalUrl, t])
-
-  const handleDownloadPreview = useCallback(async () => {
-    try {
-      setIsDownloadingPreview(true)
-      await downloadFile(ogPreviewUrl, `${photo.id}-og.png`)
-      toast.success(t('photo.share.downloadPreview'))
-    }
-    catch {
-      toast.error(t('photo.share.copy.failed'))
-    }
-    finally {
-      setIsDownloadingPreview(false)
-    }
-  }, [ogPreviewUrl, photo.id, t])
 
   const handleSocialShare = useCallback(
     (urlTemplate: string) => {
@@ -215,7 +183,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
       <div className="mb-4 space-y-2">
         <p className="text-xs font-medium text-white/50">{t('photo.share.preview')}</p>
         <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/40">
-          {/* Fixed aspect ratio placeholder to prevent CLS */}
           <div className="w-full" style={{ aspectRatio: OG_ASPECT_RATIO }}>
             {isOgImageLoading && (
               <div className="absolute inset-0 flex items-center justify-center bg-white/5">
@@ -225,6 +192,7 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
             <img
               src={ogPreviewUrl}
               alt={photo.title}
+              draggable={false}
               className={clsxm(
                 'h-full w-full object-cover transition-opacity duration-300',
                 isOgImageLoading ? 'opacity-0' : 'opacity-100',
@@ -232,6 +200,8 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
               loading="lazy"
               onLoad={() => setIsOgImageLoading(false)}
               onError={() => setIsOgImageLoading(false)}
+              onContextMenu={e => e.preventDefault()}
+              onDragStart={e => e.preventDefault()}
             />
           </div>
         </div>
@@ -242,12 +212,11 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
         <div
           className={clsxm(
             'grid gap-2',
-            actionColumns === 7 && 'grid-cols-7',
-            actionColumns === 6 && 'grid-cols-6',
             actionColumns === 5 && 'grid-cols-5',
+            actionColumns === 4 && 'grid-cols-4',
+            actionColumns === 3 && 'grid-cols-3',
           )}
         >
-          {/* Native share button (if available) */}
           {canUseNativeShare && (
             <ShareActionButton
               icon="i-mingcute-share-2-line"
@@ -256,7 +225,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
               title={t('photo.share.system')}
             />
           )}
-          {/* Social share buttons */}
           {socialOptions.map(option => (
             <ShareActionButton
               key={option.id}
@@ -265,7 +233,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
               onClick={() => handleSocialShare(option.url)}
             />
           ))}
-          {/* Embed iframe code (cloud / SSR only) */}
           {canEmbed && (
             <ShareActionButton
               icon="i-mingcute-code-line"
@@ -274,21 +241,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
               title={t('photo.share.embed.description')}
             />
           )}
-          {/* Download buttons */}
-          <ShareActionButton
-            icon="i-mingcute-download-3-line"
-            label={isDownloadingOriginal ? '…' : 'Original'}
-            onClick={handleDownloadOriginal}
-            disabled={isDownloadingOriginal}
-            title={t('photo.share.download.original')}
-          />
-          <ShareActionButton
-            icon="i-mingcute-pic-line"
-            label={isDownloadingPreview ? '…' : 'Preview'}
-            onClick={handleDownloadPreview}
-            disabled={isDownloadingPreview}
-            title={t('photo.share.downloadPreview')}
-          />
         </div>
       </div>
     </div>
@@ -296,34 +248,6 @@ const ShareSheet: ModalComponent<ShareSheetProps> = ({ photo, blobSrc, dismiss }
 }
 
 ShareSheet.contentClassName = 'max-w-3xl w-full z-1000000'
-
-async function downloadFile(url: string, filename: string) {
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error('Unable to download file')
-  }
-  const blob = await response.blob()
-  const blobUrl = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = blobUrl
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(blobUrl)
-}
-
-async function buildShareFiles(photo: PhotoManifest, blobSrc?: string) {
-  const imageUrl = blobSrc || photo.originalUrl
-  try {
-    const response = await fetch(imageUrl)
-    const blob = await response.blob()
-    return [new File([blob], `${photo.title || photo.id}.jpg`, { type: blob.type || 'image/jpeg' })]
-  }
-  catch {
-    return []
-  }
-}
 
 function getSocialOptions(t: ReturnType<typeof useTranslation>['t']): SocialShareOption[] {
   return [

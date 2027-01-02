@@ -101,15 +101,22 @@ const MoreActionMenu = () => {
   const setSettings = useSetAtom(gallerySettingAtom)
   const viewMode = useEffectiveViewMode()
 
-  const githubUrl
-    = siteConfig.social && siteConfig.social.github
-      ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
-      : undefined
-  const twitterUrl
-    = siteConfig.social && siteConfig.social.twitter
-      ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://twitter.com/', stripAt: true })
-      : undefined
-  const hasRss = true
+  const blogUrl = siteConfig.social?.blog
+    ? resolveSocialUrl(siteConfig.social.blog, { baseUrl: 'https://' })
+    : undefined
+  const weiboUrl = siteConfig.social?.weibo
+    ? resolveSocialUrl(siteConfig.social.weibo, { baseUrl: 'https://weibo.com/' })
+    : undefined
+  const twitterUrl = siteConfig.social?.twitter
+    ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://x.com/', stripAt: true })
+    : undefined
+  const bilibiliUrl = siteConfig.social?.bilibili
+    ? resolveSocialUrl(siteConfig.social.bilibili, { baseUrl: 'https://space.bilibili.com/' })
+    : undefined
+  const githubUrl = siteConfig.social?.github
+    ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
+    : undefined
+  const hasLinks = Boolean(blogUrl || weiboUrl || twitterUrl || bilibiliUrl || githubUrl)
 
   return (
     <DropdownMenu>
@@ -145,29 +152,45 @@ const MoreActionMenu = () => {
           {viewMode === 'list' && <i className="i-mingcute-check-line text-base" />}
         </DropdownMenuItem>
 
-        {(githubUrl || twitterUrl || hasRss) && <DropdownMenuSeparator />}
+        {hasLinks && <DropdownMenuSeparator />}
 
-        {githubUrl && (
+        {blogUrl && (
           <DropdownMenuItem asChild>
-            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2">
-              <i className="i-mingcute-github-fill text-base" />
-              GitHub
+            <a href={blogUrl} className="flex items-center gap-2">
+              <i className="i-mingcute-arrow-left-line text-base" />
+              Blog
+            </a>
+          </DropdownMenuItem>
+        )}
+        {weiboUrl && (
+          <DropdownMenuItem asChild>
+            <a href={weiboUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2">
+              <i className="i-mingcute-weibo-line text-base" />
+              微博
             </a>
           </DropdownMenuItem>
         )}
         {twitterUrl && (
           <DropdownMenuItem asChild>
             <a href={twitterUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2">
-              <i className="i-mingcute-twitter-fill text-base" />
-              Twitter
+              <i className="i-mingcute-social-x-fill text-base" />
+              X
             </a>
           </DropdownMenuItem>
         )}
-        {hasRss && (
+        {bilibiliUrl && (
           <DropdownMenuItem asChild>
-            <a href="/feed.xml" target="_blank" rel="noreferrer" className="flex items-center gap-2">
-              <i className="i-mingcute-rss-2-fill text-base" />
-              RSS
+            <a href={bilibiliUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2">
+              <i className="i-mingcute-bilibili-fill text-base" />
+              Bilibili
+            </a>
+          </DropdownMenuItem>
+        )}
+        {githubUrl && (
+          <DropdownMenuItem asChild>
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2">
+              <i className="i-mingcute-github-fill text-base" />
+              GitHub
             </a>
           </DropdownMenuItem>
         )}

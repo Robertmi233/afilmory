@@ -17,6 +17,7 @@ import {
 } from '../image/processor.js'
 import type { PluginRunState } from '../plugins/manager.js'
 import { THUMBNAIL_PLUGIN_DATA_KEY } from '../plugins/thumbnail-storage/shared.js'
+import { WATERMARK_PLUGIN_DATA_KEY } from '../plugins/watermark-storage/shared.js'
 import type { S3ObjectLike } from '../types/s3.js'
 import { shouldProcessPhoto } from './cache-manager.js'
 import { processExifData, processThumbnailAndBlurhash, processToneAnalysis } from './data-processors.js'
@@ -193,6 +194,12 @@ export async function executePhotoProcessingPipeline(
       fileName: `${photoId}.jpg`,
       buffer: thumbnailResult.thumbnailBuffer,
       localUrl: thumbnailResult.thumbnailUrl,
+    }
+
+    context.pluginData[WATERMARK_PLUGIN_DATA_KEY] = {
+      photoId,
+      fileName: `${photoId}.jpg`,
+      buffer: imageBuffer,
     }
 
     // 4. 处理 EXIF 数据

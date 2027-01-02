@@ -1,16 +1,14 @@
 import '~/modules/viewer/PhotoViewer.css'
 
 import type { PhotoManifestItem, PickedExif } from '@afilmory/builder'
-import { MotionButtonBase, ScrollArea } from '@afilmory/ui'
+import { ScrollArea } from '@afilmory/ui'
 import { clsxm, Spring } from '@afilmory/utils'
 import { isNil } from 'es-toolkit/compat'
-import { useAtomValue } from 'jotai'
 import { m } from 'motion/react'
 import type { FC } from 'react'
-import { Fragment, useCallback, useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { isExiftoolLoadedAtom } from '~/atoms/app'
 import { showPhotoFileNames } from '~/config'
 import { useMobile } from '~/hooks/useMobile'
 import {
@@ -29,7 +27,6 @@ import { formatExifData } from './formatExifData'
 import { HistogramChart } from './HistogramChart'
 import { MiniMap } from './MiniMap'
 import { PhotoRegionsSection } from './PhotoRegionsSection'
-import { RawExifViewer } from './RawExifViewer'
 
 const captureChipClassName = 'border-accent/20 bg-accent/10 flex h-6 items-center gap-2 rounded-md border px-2'
 
@@ -55,7 +52,6 @@ export const ExifPanel: FC<ExifPanelProps> = ({
 }) => {
   const { t } = useTranslation()
   const isMobile = useMobile()
-  const isExiftoolLoaded = useAtomValue(isExiftoolLoadedAtom)
 
   return (
     <m.div
@@ -85,7 +81,6 @@ export const ExifPanel: FC<ExifPanelProps> = ({
           '0 8px 32px color-mix(in srgb, var(--color-accent) 8%, transparent), 0 4px 16px color-mix(in srgb, var(--color-accent) 6%, transparent), 0 2px 8px rgba(0, 0, 0, 0.1)',
       }}
     >
-      {/* Inner glow layer */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -95,7 +90,6 @@ export const ExifPanel: FC<ExifPanelProps> = ({
       />
       <div className="relative z-10 mb-4 flex shrink-0 items-center justify-between p-4 pb-0">
         <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-semibold`}>{t('exif.header.title')}</h3>
-        {!isMobile && isExiftoolLoaded && <RawExifViewer currentPhoto={currentPhoto} />}
         {isMobile && onClose && (
           <button
             type="button"
@@ -128,7 +122,6 @@ export const ExifPanelContent: FC<ExifPanelContentProps> = ({
   exifData,
   activeRegionId,
   onActiveRegionChange,
-  onTagClick,
   rootClassName = 'flex-1 min-h-0 overflow-auto lg:overflow-hidden',
   viewportClassName = 'px-4 pb-4 **:select-text',
 }) => {
@@ -149,23 +142,6 @@ export const ExifPanelContent: FC<ExifPanelContentProps> = ({
   const gpsData = useMemo(() => convertExifGPSToDecimal(exifData), [exifData])
   const decimalLatitude = gpsData?.latitude ?? null
   const decimalLongitude = gpsData?.longitude ?? null
-  const megaPixels = useMemo(() => {
-    if (!currentPhoto.height || !currentPhoto.width) {
-      return null
-    }
-    return (((currentPhoto.height * currentPhoto.width) / 1_000_000) | 0).toString()
-  }, [currentPhoto.height, currentPhoto.width])
-
-  const handleTagClick = useCallback(
-    (tag: string) => {
-      if (onTagClick) {
-        onTagClick(tag)
-        return
-      }
-      window.open(`/?tags=${tag}`, '_blank', 'noopener,noreferrer')
-    },
-    [onTagClick],
-  )
 
   return (
     <ScrollArea mask rootClassName={rootClassName} viewportClassName={viewportClassName}>
@@ -173,10 +149,6 @@ export const ExifPanelContent: FC<ExifPanelContentProps> = ({
         <ExifSection title={t('exif.basic.info')}>
           <ExifRowGroup>
             {showPhotoFileNames && <Row label={t('exif.filename')} value={currentPhoto.title} ellipsis={true} />}
-            <Row label={t('exif.format')} value={currentPhoto.format} />
-            <Row label={t('exif.dimensions')} value={`${currentPhoto.width} × ${currentPhoto.height}`} />
-            <Row label={t('exif.file.size')} value={`${(currentPhoto.size / 1024 / 1024).toFixed(1)}MB`} />
-            {megaPixels && <Row label={t('exif.pixels')} value={`${megaPixels} MP`} />}
             {formattedExifData?.colorSpace && (
               <Row label={t('exif.color.space')} value={formattedExifData.colorSpace} />
             )}
@@ -187,7 +159,6 @@ export const ExifPanelContent: FC<ExifPanelContentProps> = ({
             {formattedExifData?.zone && <Row label={t('exif.time.zone')} value={formattedExifData.zone} />}
             {formattedExifData?.artist && <Row label={t('exif.artist')} value={formattedExifData.artist} />}
             {formattedExifData?.copyright && <Row label={t('exif.copyright')} value={formattedExifData.copyright} />}
-            {formattedExifData?.software && <Row label={t('exif.software')} value={formattedExifData.software} />}
           </ExifRowGroup>
         </ExifSection>
 
@@ -248,23 +219,6 @@ export const ExifPanelContent: FC<ExifPanelContentProps> = ({
           activeRegionId={activeRegionId}
           onActiveRegionChange={onActiveRegionChange}
         />
-
-        {currentPhoto.tags && currentPhoto.tags.length > 0 && (
-          <ExifSection title={t('exif.tags')}>
-            <div className="flex flex-wrap gap-1.5">
-              {currentPhoto.tags.map(tag => (
-                <MotionButtonBase
-                  type="button"
-                  onClick={() => handleTagClick(tag)}
-                  key={tag}
-                  className="glassmorphic-btn border-accent/20 bg-accent/10 inline-flex cursor-pointer items-center rounded-full border px-2 py-1 text-xs text-white/90 backdrop-blur-sm"
-                >
-                  {tag}
-                </MotionButtonBase>
-              ))}
-            </div>
-          </ExifSection>
-        )}
 
         {currentPhoto.toneAnalysis && (
           <ExifSection title={t('exif.tone.analysis.title')}>

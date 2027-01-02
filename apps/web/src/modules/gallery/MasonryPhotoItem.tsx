@@ -194,9 +194,12 @@ export const MasonryPhotoItem = memo(({ data, width }: { data: PhotoManifest, wi
           src={data.thumbnailUrl}
           alt={data.title}
           loading="lazy"
+          draggable={false}
           className="absolute inset-0 h-full w-full object-cover duration-300 group-hover:scale-105"
           onLoad={handleImageLoad}
           onError={handleImageError}
+          onContextMenu={e => e.preventDefault()}
+          onDragStart={e => e.preventDefault()}
         />
       )}
 
@@ -275,37 +278,6 @@ export const MasonryPhotoItem = memo(({ data, width }: { data: PhotoManifest, wi
                 <p className="mb-2 line-clamp-2 text-sm text-white/80 opacity-0 group-hover:opacity-100">
                   {data.description}
                 </p>
-              )}
-
-              {/* 基本信息 */}
-              <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/80 opacity-0 group-hover:opacity-100">
-                <span>{data.format}</span>
-                <span>•</span>
-                <span>
-                  {data.width}
-                  {' '}
-                  ×
-                  {data.height}
-                </span>
-                <span>•</span>
-                <span>
-                  {(data.size / 1024 / 1024).toFixed(1)}
-                  MB
-                </span>
-              </div>
-
-              {/* Tags */}
-              {data.tags && data.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {data.tags.map(tag => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-white/20 px-2 py-0.5 text-xs text-white/90 opacity-0 backdrop-blur-sm group-hover:opacity-100"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
               )}
             </div>
 

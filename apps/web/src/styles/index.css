@@ -8,6 +8,13 @@ body {
   @apply grow h-0 shrink-0 overflow-auto relative;
 }
 
+img,
+canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 @media screen and (min-width: 1024px) {
   ::-webkit-scrollbar-thumb {
     background-color: transparent;

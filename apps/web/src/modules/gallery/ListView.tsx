@@ -1,18 +1,7 @@
 import { useScrollViewElement } from '@afilmory/ui'
 import { getViewerTransitionTriggerProps } from '@afilmory/viewer-motion'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import {
-  Aperture,
-  Calendar,
-  Camera,
-  CircleDot,
-  Gauge,
-  Image as ImageIcon,
-  MapPin,
-  Maximize2,
-  SlidersHorizontal,
-  Timer,
-} from 'lucide-react'
+import { Aperture, Calendar, Camera, CircleDot, Gauge, MapPin, Maximize2, SlidersHorizontal, Timer } from 'lucide-react'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -156,21 +145,11 @@ const PhotoCard = ({ photo }: { photo: PhotoManifest }) => {
           ref={imageRef}
           src={photo.thumbnailUrl || photo.originalUrl}
           alt={photo.title || 'Photo'}
+          draggable={false}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 lg:object-cover"
+          onContextMenu={e => e.preventDefault()}
+          onDragStart={e => e.preventDefault()}
         />
-        {/* Tags 覆盖在图片上 */}
-        {photo.tags && photo.tags.length > 0 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap gap-1 p-2">
-            {photo.tags.map(tag => (
-              <span
-                key={tag}
-                className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* 元数据 - 移动端自适应，桌面端固定高度 */}
@@ -212,17 +191,6 @@ const PhotoCard = ({ photo }: { photo: PhotoManifest }) => {
                 <span className="truncate">{exifData.lens}</span>
               </div>
             )}
-
-            {/* 尺寸 */}
-            <div className="flex items-center gap-1">
-              <ImageIcon className="size-2.5" />
-              <span>
-                {photo.width}
-                {' '}
-                x
-                {photo.height}
-              </span>
-            </div>
           </div>
 
           {/* 摄影三要素 + 焦距 - 简洁样式 */}
