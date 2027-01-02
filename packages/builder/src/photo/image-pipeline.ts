@@ -395,5 +395,7 @@ export async function processPhotoWithPipeline(
     result,
   })
 
+  delete context.pluginData[WATERMARK_PLUGIN_DATA_KEY]
+
   return result
 }

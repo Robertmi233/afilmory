@@ -51,8 +51,8 @@ export default defineBuilderConfig(() => ({
       },
       performance: {
         worker: {
-          workerCount: os.cpus().length * 2,
-          timeout: 30_000,
+          workerCount: Math.min(os.cpus().length, 4),
+          timeout: 120_000,
           useClusterMode: true,
           workerConcurrency: 2,
         },
