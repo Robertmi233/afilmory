@@ -65,7 +65,7 @@ export default defineBuilderConfig(() => ({
       directory: 'watermarked',
       maxDimension: 2560,
       quality: 85,
-      opacity: 0.35,
+      opacity: 0.22,
     }),
     githubRepoSyncPlugin({
       repo: {
